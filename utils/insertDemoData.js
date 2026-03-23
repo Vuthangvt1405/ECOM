@@ -2,6 +2,13 @@ const { PrismaClient } = require("@prisma/client");
 
 const prisma = new PrismaClient();
 
+const demoMerchant = {
+  id: "1",
+  name: "Demo Merchant",
+  description: "Seed merchant for demo products",
+  status: "ACTIVE",
+};
+
 const demoProducts = [
   {
     id: "1",
@@ -184,70 +191,69 @@ const demoProductImages = [
   },
 ];
 
-
-const demoCategories = [
-  {
-    name: "speakers",
-  },
-  {
-    name: "trimmers",
-  },
-  {
-    name: "laptops",
-  },
-  {
-    name: "watches",
-  },
-  {
-    name: "headphones",
-  },
-  {
-    name: "juicers",
-  },
-  {
-    name: "speakers",
-  },
-  {
-    name: "earbuds",
-  },
-  {
-    name: "tablet-keyboards",
-  },
-  {
-    name: "phone-gimbals",
-  },
-  {
-    name: "mixer-grinders",
-  },
-  {
-    name: "cameras",
-  },
-  {
-    name: "smart-phones",
-  },
-];
-
 async function insertDemoData() {
+  await prisma.merchant.upsert({
+    where: { id: demoMerchant.id },
+    update: {
+      name: demoMerchant.name,
+      description: demoMerchant.description,
+      status: demoMerchant.status,
+    },
+    create: demoMerchant,
+  });
+  console.log("Demo merchant inserted successfully!");
+
+  const uniqueCategoryNames = [
+    ...new Set(demoProducts.map((product) => product.category)),
+  ];
+
+  for (const name of uniqueCategoryNames) {
+    await prisma.category.upsert({
+      where: { name },
+      update: {},
+      create: { name },
+    });
+  }
+  console.log("Demo categories inserted successfully!");
+
   for (const product of demoProducts) {
-    await prisma.product.create({
-      data: product,
+    const { category, ...productData } = product;
+
+    await prisma.product.upsert({
+      where: { id: productData.id },
+      update: {
+        ...productData,
+        category: {
+          connect: { name: category },
+        },
+        merchant: {
+          connect: { id: demoMerchant.id },
+        },
+      },
+      create: {
+        ...productData,
+        category: {
+          connect: { name: category },
+        },
+        merchant: {
+          connect: { id: demoMerchant.id },
+        },
+      },
     });
   }
   console.log("Demo products inserted successfully!");
 
   for (const image of demoProductImages) {
-    await prisma.image.create({
-      data: image,
+    await prisma.image.upsert({
+      where: { imageID: image.imageID },
+      update: {
+        productID: image.productID,
+        image: image.image,
+      },
+      create: image,
     });
   }
   console.log("Demo images inserted successfully!");
-
-  for (const category of demoCategories) {
-    await prisma.category.create({
-      data: category,
-    });
-  }
-  console.log("Demo categories inserted successfully!");
 }
 
 insertDemoData()

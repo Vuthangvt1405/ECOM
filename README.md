@@ -152,6 +152,12 @@ cd server
 npm install
 ```
 
+<p><b>Important:</b> Prisma Client is used by the backend. After installing server dependencies (or after schema changes), generate the client:</p>
+
+```
+npx prisma generate
+```
+
 <p>10. You will need to run the Prisma migration now. Make sure you are in the server folder and write:</p>
 
 ```
@@ -179,6 +185,51 @@ npm run dev
 ```
 
 <p>14. Open <a href="http://localhost:3000" target="_blank">http://localhost:3000</a> and see it live!</p>
+
+<h3>Troubleshooting</h3>
+<p>If you get this backend startup error:</p>
+
+```
+Error: Cannot find module 'csv-parse/sync'
+```
+
+<p>run dependency installation in the <code>server</code> folder again:</p>
+
+```
+cd server
+npm install
+```
+
+<p>If you get this Prisma error:</p>
+
+```
+Error: @prisma/client did not initialize yet
+```
+
+<p>generate Prisma Client from the <code>server</code> folder:</p>
+
+```
+npx prisma generate
+```
+
+<p>If you get this Prisma engine file lock error while running <code>npm run dev</code> in the root:</p>
+
+```
+EPERM: operation not permitted, rename ...query_engine-windows.dll.node.tmp... -> ...query_engine-windows.dll.node
+```
+
+<p>it usually means Windows is locking the Prisma engine file (another Node process, Prisma Studio, or antivirus scanner). Fix it with:</p>
+
+```
+# from project root
+taskkill /F /IM node.exe
+rmdir /S /Q node_modules\.prisma\client
+npx prisma generate
+npm run dev
+```
+
+<p>If the issue repeats, run your terminal as Administrator once and retry.</p>
+
 
 
 
